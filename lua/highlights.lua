@@ -8,5 +8,7 @@ return {
   DiffDelete = { bg = "#7a1431", fg = "none" },
   ComplHint = { fg = "#b6dee3" },
   TrailingWhitespace = { bg = "red" },
+  MultiCursorMatch = { fg = "#ffb86c" },
+  MCursor = { bg = "#ff79c6", fg = "#282a36", bold = true },
   MatchParen = { bg = "#576b8a", fg = "none" },
 }

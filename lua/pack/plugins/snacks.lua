@@ -6,10 +6,6 @@ local opts = {
   dashboard = { enabled = false },
   explorer = { enabled = true, replace_netrw = true },
   indent = { enabled = true },
-  notifier = {
-    enabled = true,
-    timeout = 3000,
-  },
   picker = {
     enabled = true,
     ui_select = true,
@@ -86,7 +82,6 @@ local keys = {
   { "<leader>fb", function() Snacks.picker.buffers() end, desc = "Buffers" },
   { "<leader>fw", function() Snacks.picker.grep() end, desc = "Grep" },
   { "<leader>:", function() Snacks.picker.command_history() end, desc = "Command History" },
-  { "<leader>n", function() Snacks.picker.notifications() end, desc = "Notification History" },
   -- find
   {
     "<leader>fc",
@@ -162,7 +157,7 @@ local keys = {
   { "<leader>Z", function() Snacks.zen.zoom() end, desc = "Toggle Zoom" },
   { "<leader>.", function() Snacks.scratch() end, desc = "Toggle Scratch Buffer" },
   { "<leader>S", function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
-  { "<leader>n", function() Snacks.notifier.show_history() end, desc = "Notification History" },
+  { "<leader>n", "<Cmd>messages<CR>", desc = "Message History" },
   { "<leader>qq", function() Snacks.bufdelete() end, desc = "Delete Buffer" },
   { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File" },
   {
@@ -208,7 +203,6 @@ local keys = {
     mode = { "n", "v" },
   },
   { "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
-  { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },
   { "<c-/>", function() Snacks.terminal() end, desc = "Toggle Terminal" },
   { "<c-_>", function() Snacks.terminal() end, desc = "which_key_ignore" },
   {

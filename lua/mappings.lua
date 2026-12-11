@@ -94,8 +94,6 @@ require("which-key").add {
   { "<Tab>",      "<cmd>bn<CR>",                                                  desc = "Move to next buffer" },
   { "<S-Tab>",    "<cmd>bp<CR>",                                                  desc = "Move to previous buffer" },
 
-  { "<ESC>",      "<cmd>noh<CR>",                                                 desc = "No Highlight" },
-
   { "/",          "<Esc>/\\%V",                                                   desc = "Search in visual mode",  mode = { "x" } },
   { "?",          "<Esc>?\\%V",                                                   desc = "Search in visual mode",  mode = { "x" } },
 

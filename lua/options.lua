@@ -27,6 +27,7 @@ local options = {
     laststatus = 3,
     splitkeep = "screen",
     scrolloff = 10,
+    scrolloffpad = 1,
     mouse = "a",
     number = true,
     preserveindent = true,
@@ -109,5 +110,7 @@ end
 for key, value in pairs(options.o) do
   vim.o[key] = value
 end
+
+require("vim._core.ui2").enable { msg = { targets = "msg" } }
 
 return options

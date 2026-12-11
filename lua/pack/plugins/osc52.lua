@@ -1,5 +1,3 @@
-local lazy = require("pack.lazy-load")
-
 local function is_raspberry_pi()
   local model_paths = {
     "/proc/device-tree/model",
@@ -20,18 +18,23 @@ end
 
 if not is_raspberry_pi() then return end
 
-lazy.on_event("https://github.com/ojroques/nvim-osc52", "VimEnter", function()
-  local osc52 = require("osc52")
+local osc52 = require "vim.ui.clipboard.osc52"
+local copied = {}
 
-  osc52.setup()
-
-  local function copy()
-    if vim.v.event.operator == "y" and vim.v.event.regname == "" then
-      osc52.copy_register("")
-    end
+local function copy(reg)
+  local send = osc52.copy(reg)
+  return function(lines, regtype)
+    copied[reg] = { lines, regtype }
+    send(lines, regtype)
   end
+end
 
-  vim.api.nvim_create_autocmd("TextYankPost", {
-    callback = copy,
-  })
-end)
+local function paste(reg)
+  return function() return copied[reg] or {} end
+end
+
+vim.g.clipboard = {
+  name = "OSC 52 (copy only)",
+  copy = { ["+"] = copy "+", ["*"] = copy "*" },
+  paste = { ["+"] = paste "+", ["*"] = paste "*" },
+}

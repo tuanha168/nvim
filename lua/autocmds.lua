@@ -114,4 +114,21 @@ return {
       pattern = { "vue" },
     },
   },
+
+  {
+    "BufReadPre",
+    function(event)
+      vim.api.nvim_create_autocmd("FileType", {
+        buf = event.buf,
+        once = true,
+        callback = function(args)
+          local ignored = { gitcommit = true, gitrebase = true, svn = true, hgcommit = true }
+          if vim.bo[args.buf].buftype ~= "" or ignored[vim.bo[args.buf].filetype] then return end
+
+          local line = vim.api.nvim_buf_get_mark(args.buf, '"')[1]
+          if line > 1 and line <= vim.api.nvim_buf_line_count(args.buf) then vim.cmd 'normal! g`"zv' end
+        end,
+      })
+    end,
+  },
 }
