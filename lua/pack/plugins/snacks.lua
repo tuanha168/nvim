@@ -5,6 +5,16 @@ local opts = {
   bigfile = { enabled = true },
   dashboard = { enabled = false },
   explorer = { enabled = true, replace_netrw = true },
+  gitbrowse = {
+    url_patterns = {
+      ["gitea%.cirno%.id%.vn"] = {
+        branch = "/src/branch/{branch}",
+        file = "/src/branch/{branch}/{file}#L{line_start}-L{line_end}",
+        permalink = "/src/commit/{commit}/{file}#L{line_start}-L{line_end}",
+        commit = "/commit/{commit}",
+      },
+    },
+  },
   indent = { enabled = true },
   picker = {
     enabled = true,
