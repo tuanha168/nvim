@@ -5,7 +5,7 @@ function Chiruno.func.tsRoot(bufnr)
   local root = vim.fs.root(package_path, "package.json")
     or vim.fs.root(package_path, { "tsconfig.json", "jsconfig.json", ".git" })
     or vim.fn.getcwd()
-  local project = vim.fs.root(path, { { "tsconfig.json", "jsconfig.json" } })
+  local project = vim.fs.root(package_path, { { "tsconfig.json", "jsconfig.json" } })
   if project and project ~= root and vim.fs.relpath(root, project) then
     if require("lsp.vue_mapper").separate_project(root, project) then return project end
   end

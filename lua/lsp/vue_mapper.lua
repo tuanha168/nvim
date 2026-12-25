@@ -53,7 +53,8 @@ end
 local function extends_path(dir, specifier, read_config)
   if specifier:sub(1, 1) == "/" then return config_path(specifier) end
   if vim.startswith(specifier, "./") or vim.startswith(specifier, "../") then
-    return config_path(fs.joinpath(dir, specifier))
+    local path = fs.joinpath(dir, specifier)
+    return config_path(path) or (specifier:match("%.json$") and fs.normalize(path, { expand_env = false }))
   end
 
   while true do
@@ -107,7 +108,7 @@ local function workspace(root)
         if type(ref) == "table" and type(ref.path) == "string" then
           local target = ref.path:sub(1, 1) == "/" and ref.path or fs.joinpath(fs.dirname(path), ref.path)
           if vim.fn.isdirectory(target) == 1 then target = fs.joinpath(target, "tsconfig.json") end
-          visit(config_path(target), true, {})
+          visit(config_path(target) or fs.normalize(target, { expand_env = false }), true, {})
         end
       end
     end
@@ -163,7 +164,7 @@ local function workspace(root)
   end
 
   local required = vim.tbl_extend("force", mappers, overlays)
-  if not next(required) then return end
+  if not next(required) and not (vue and (not complete_workspace or not next(projects))) then return end
   return {
     files = files,
     roots = roots,
@@ -176,7 +177,7 @@ end
 
 function M.separate_project(root, project)
   local mapper = workspace(root)
-  if not mapper then return false end
+  if not mapper or not next(mapper.required) then return false end
   for _, name in ipairs { "tsconfig.json", "jsconfig.json" } do
     local path = fs.joinpath(project, name)
     if not mapper.files[path] and vim.fn.filereadable(path) == 1 then return true end
@@ -218,7 +219,7 @@ end
 
 function M.before_init(params, config)
   local mapper = config._vue_mapper
-  if not mapper then return end
+  if not mapper or not next(mapper.required) then return end
   if changed(config.root_dir, mapper) then
     config._vue_mapper = nil
     return
@@ -264,7 +265,7 @@ end
 function M.on_init(client)
   local mapper = client.config._vue_mapper
   if not mapper then return end
-  guard_document_scope(client)
+  if next(mapper.required) then guard_document_scope(client) end
   local root = client.config.root_dir
   local restart_if_changed = function()
     if client:is_stopped() or not changed(root, mapper) then return end
@@ -274,10 +275,20 @@ function M.on_init(client)
     end
   end
   local dirs = { [root] = true }
-  for path in pairs(mapper.files) do
-    dirs[fs.dirname(path)] = true
-  end
   mapper.watchers = {}
+  for path, text in pairs(mapper.files) do
+    local dir = fs.dirname(path)
+    if not text and not vim.uv.fs_stat(dir) then
+      local poll = vim.uv.new_fs_poll()
+      if poll then
+        poll:start(path, 1000, vim.schedule_wrap(restart_if_changed))
+        table.insert(mapper.watchers, poll)
+      end
+    else
+      dirs[dir] = true
+    end
+  end
+  local pending
   for dir in pairs(dirs) do
     local watcher = vim.uv.new_fs_event()
     if watcher then
@@ -288,7 +299,8 @@ function M.on_init(client)
           or mapper.files[fs.joinpath(dir, name)] ~= nil
           or (dir == root and name:match("^tsconfig.*%.json$"))
         then
-          restart_if_changed()
+          if pending and not pending:is_closing() then pending:close() end
+          pending = vim.defer_fn(restart_if_changed, 250)
         end
       end))
       if started then
