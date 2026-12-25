@@ -31,7 +31,7 @@ local lsp_inlay_hint_key = {
   "vue_ls",
   "ts_ls",
   "vtsls",
-  "tsgo"
+  "tsc"
 }
 
 vim.lsp.handlers[methods.textDocument_inlayHint] = function(err, result, ctx, config)

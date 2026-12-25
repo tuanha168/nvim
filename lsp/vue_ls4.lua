@@ -2,7 +2,7 @@ local function api_connection(_, _, ctx)
   local vue = assert(vim.lsp.get_client_by_id(ctx.client_id))
   local typescript
   vim.wait(10000, function()
-    typescript = vim.iter(vim.lsp.get_clients { name = "tsgo" }):find(
+    typescript = vim.iter(vim.lsp.get_clients { name = "tsc" }):find(
       function(client) return client.config.root_dir == vue.config.root_dir end
     )
     return typescript ~= nil

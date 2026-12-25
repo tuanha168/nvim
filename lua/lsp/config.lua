@@ -6,7 +6,7 @@ vim.lsp.enable {
   "tailwindcss",
   "jsonls",
   "yamlls",
-  'tsgo',
+  "tsc",
   -- "vtsls",
   "pyright",
   "qmlls",

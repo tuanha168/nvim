@@ -139,7 +139,14 @@ return {
           },
         },
       },
-      inlayHints = inlayHints,
+      inlayHints = vim.tbl_extend("force", inlayHints, {
+        parameterNames = { enabled = "literals", suppressWhenArgumentMatchesName = true },
+        parameterTypes = { enabled = true },
+        variableTypes = { enabled = true },
+        propertyDeclarationTypes = { enabled = true },
+        functionLikeReturnTypes = { enabled = true },
+        enumMemberValues = { enabled = true },
+      }),
     },
     javascript = {
       inlayHints = inlayHints,
@@ -153,7 +160,7 @@ return {
     on_dir(Chiruno.func.tsRoot(bufnr))
   end,
   -- root_dir = function(bufnr, on_dir)
-  --   if Chiruno.func.vueCheck("tsgo", bufnr) ~= "tsgo" then return end
+  --   if Chiruno.func.vueCheck("tsc", bufnr) ~= "tsc" then return end
   --   local root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" }
   --   on_dir(vim.fs.root(bufnr, root_markers) or vim.fn.getcwd())
   -- end,

@@ -1,5 +1,5 @@
 function Chiruno.func.format_lsp()
-  local ignoreLsp = { "lua_ls", "vue_ls", "vue_ls4", "vtsls", "tsgo", "jsonls" }
+  local ignoreLsp = { "lua_ls", "vue_ls", "vue_ls4", "vtsls", "tsc", "jsonls" }
   local bufnr = vim.api.nvim_get_current_buf()
 
   local clients = vim.lsp.get_clients { bufnr = bufnr }
