@@ -1,3 +1,5 @@
+local vue_mapper = require "lsp.vue_mapper"
+
 local inlayHints = {
   includeInlayParameterNameHints = "all",
   includeInlayParameterNameHintsWhenArgumentMatchesName = false,
@@ -12,20 +14,6 @@ local inlayHints = {
 }
 
 -- local home = os.getenv "HOME"
-
-local function mappers_trusted(root)
-  local found = false
-  for _, tsconfig in ipairs(vim.fn.globpath(root, "tsconfig*.json", false, true)) do
-    if
-      vim.fn.filereadable(tsconfig) == 1
-      and table.concat(vim.fn.readfile(tsconfig), "\n"):find('"contentMappers"%s*:')
-    then
-      if not vim.secure.read(tsconfig) then return false end
-      found = true
-    end
-  end
-  return found
-end
 
 local function vue_client(client)
   return vim.iter(vim.lsp.get_clients { name = "vue_ls4" }):find(
@@ -98,7 +86,7 @@ end
 ---@module "vim.lsp.client"
 ---@class vim.lsp.ClientConfig
 return {
-  cmd = { vim.fn.expand "$MASON/bin/tsc", "--lsp", "--stdio" },
+  cmd = vue_mapper.cmd,
   root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
   filetypes = {
     "javascript",
@@ -124,12 +112,9 @@ return {
   capabilities = {
     general = { positionEncodings = { "utf-16" } },
   },
-  before_init = function(params, config)
-    if not mappers_trusted(config.root_dir) then return end
-    params.initializationOptions = { runExternalCode = true }
-    params.capabilities.workspace.workspaceEdit.documentChanges = false
-  end,
-  on_init = wrap_rename,
+  before_init = vue_mapper.before_init,
+  on_init = { vue_mapper.on_init, wrap_rename },
+  on_exit = vue_mapper.on_exit,
   settings = {
     typescript = {
       tsserver = {
