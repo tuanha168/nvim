@@ -194,14 +194,6 @@ end
 
 function M.cmd(dispatchers, config)
   local mapper = workspace(config.root_dir)
-  if mapper then
-    for path in vim.spairs(mapper.required) do
-      if vim.secure.read(path) ~= mapper.files[path] then
-        mapper = nil
-        break
-      end
-    end
-  end
   config._vue_mapper = mapper
   local env = config.cmd_env
   if mapper and next(mapper.overlays) then
